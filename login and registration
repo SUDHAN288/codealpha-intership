@@ -1,0 +1,153 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <cctype>
+
+using namespace std;
+
+const string DB_FILE = "users_db.txt";
+
+bool isValidUsername(const string& username) {
+    if (username.length() < 3 || username.length() > 20) {
+        return false;
+    }
+    for (char ch : username) {
+        if (!isalnum(static_cast<unsigned char>(ch)) && ch != '_') {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool isValidPassword(const string& password) {
+    return password.length() >= 6;
+}
+
+bool userExists(const string& username) {
+    ifstream inFile(DB_FILE);
+    if (!inFile.is_open()) {
+        return false;
+    }
+
+    string storedUser, storedPass;
+    while (inFile >> storedUser >> storedPass) {
+        if (storedUser == username) {
+            inFile.close();
+            return true;
+        }
+    }
+    inFile.close();
+    return false;
+}
+
+void registerUser() {
+    string username, password;
+    cout << "\n--- User Registration ---" << endl;
+    cout << "Enter username (3-20 chars, alphanumeric/underscore): ";
+    cin >> username;
+
+    if (!isValidUsername(username)) {
+        cout << "[Error] Invalid username format! Use 3-20 letters, digits, or '_'." << endl;
+        return;
+    }
+
+    if (userExists(username)) {
+        cout << "[Error] Username '" << username << "' already exists! Try another." << endl;
+        return;
+    }
+
+    cout << "Enter password (minimum 6 characters): ";
+    cin >> password;
+
+    if (!isValidPassword(password)) {
+        cout << "[Error] Weak password! Password must be at least 6 characters long." << endl;
+        return;
+    }
+
+    ofstream outFile(DB_FILE, ios::app);
+    if (!outFile.is_open()) {
+        cout << "[Error] Unable to open database file for writing." << endl;
+        return;
+    }
+
+    outFile << username << " " << password << "\n";
+    outFile.close();
+
+    cout << "[Success] Registration completed for user '" << username << "'!" << endl;
+}
+
+void loginUser() {
+    string username, password;
+    cout << "\n--- User Login ---" << endl;
+    cout << "Enter username: ";
+    cin >> username;
+    cout << "Enter password: ";
+    cin >> password;
+
+    if (username.empty() || password.empty()) {
+        cout << "[Error] Username and password cannot be empty." << endl;
+        return;
+    }
+
+    ifstream inFile(DB_FILE);
+    if (!inFile.is_open()) {
+        cout << "[Error] No registered users found. Please register first." << endl;
+        return;
+    }
+
+    string storedUser, storedPass;
+    bool found = false;
+    bool authenticated = false;
+
+    while (inFile >> storedUser >> storedPass) {
+        if (storedUser == username) {
+            found = true;
+            if (storedPass == password) {
+                authenticated = true;
+            }
+            break;
+        }
+    }
+    inFile.close();
+
+    if (!found) {
+        cout << "[Error] User '" << username << "' does not exist." << endl;
+    } else if (!authenticated) {
+        cout << "[Error] Incorrect password! Please try again." << endl;
+    } else {
+        cout << "[Success] Welcome back, '" << username << "'! Login successful." << endl;
+    }
+}
+
+int main() {
+    int choice;
+    while (true) {
+        cout << "\n=== Login & Registration System ===" << endl;
+        cout << "1. Register" << endl;
+        cout << "2. Login" << endl;
+        cout << "3. Exit" << endl;
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        if (cin.fail()) {
+            cin.clear();
+            cin.ignore(10000, '\n');
+            cout << "[Error] Please enter a valid number." << endl;
+            continue;
+        }
+
+        switch (choice) {
+            case 1:
+                registerUser();
+                break;
+            case 2:
+                loginUser();
+                break;
+            case 3:
+                cout << "Exiting system. Goodbye!" << endl;
+                return 0;
+            default:
+                cout << "[Error] Invalid choice. Select 1, 2, or 3." << endl;
+        }
+    }
+}
