@@ -1,0 +1,262 @@
+#include <iostream>
+#include <vector>
+#include <string>
+#include <iomanip>
+using namespace std;
+
+class Client {
+public:
+int id;
+string name;
+string mobile;
+
+Client(int i, string n, string m) {  
+    id = i;  
+    name = n;  
+    mobile = m;  
+}
+
+};
+
+class BankAccount {
+public:
+int accNo, clientId;
+string category;
+double amount;
+
+BankAccount(int a, int c, string t, double b) {  
+    accNo = a;  
+    clientId = c;  
+    category = t;  
+    amount = b;  
+}
+
+};
+
+class BankService {
+vector<Client> clientList;
+vector<BankAccount> accountList;
+int nextClient = 2001;
+int nextAccount = 20001;
+
+int searchAccount(int n) {  
+    for (int i = 0; i < accountList.size(); i++) {  
+        if (accountList[i].accNo == n)  
+            return i;  
+    }  
+    return -1;  
+}
+
+public:
+void registerClient() {
+string name, mobile, type;
+double balance;
+
+cout << "Enter Customer Name: ";  
+    getline(cin >> ws, name);  
+
+    cout << "Enter Mobile Number: ";  
+    cin >> mobile;  
+
+    cout << "Account Type (Savings/Current): ";  
+    cin >> type;  
+
+    cout << "Opening Balance: ";  
+    cin >> balance;  
+
+    if (name.empty() || mobile.empty() ||  
+        (type != "Savings" && type != "Current") ||  
+        balance < 0) {  
+        cout << "Invalid Information!\n";  
+        return;  
+    }  
+
+    clientList.push_back(  
+        Client(nextClient, name, mobile));  
+
+    accountList.push_back(  
+        BankAccount(nextAccount, nextClient, type, balance));  
+
+    cout << "\nRegistration Successful!\n";  
+    cout << "Customer ID: " << nextClient++ << endl;  
+    cout << "Account Number: " << nextAccount++ << endl;  
+}  
+
+void depositMoney() {  
+    int n;  
+    double value;  
+
+    cout << "Enter Account Number: ";  
+    cin >> n;  
+
+    int i = searchAccount(n);  
+
+    if (i == -1) {  
+        cout << "Account Not Found!\n";  
+        return;  
+    }  
+
+    cout << "Enter Deposit Amount: ";  
+    cin >> value;  
+
+    if (value <= 0) {  
+        cout << "Invalid Amount!\n";  
+        return;  
+    }  
+
+    accountList[i].amount += value;  
+
+    cout << "Money Deposited Successfully!\n";  
+    cout << "Available Balance: "  
+         << accountList[i].amount << endl;  
+}  
+
+void withdrawMoney() {  
+    int n;  
+    double value;  
+
+    cout << "Enter Account Number: ";  
+    cin >> n;  
+
+    int i = searchAccount(n);  
+
+    if (i == -1) {  
+        cout << "Account Not Found!\n";  
+        return;  
+    }  
+
+    cout << "Enter Withdrawal Amount: ";  
+    cin >> value;  
+
+    if (value <= 0 || value > accountList[i].amount) {  
+        cout << "Insufficient Balance or Invalid Amount!\n";  
+        return;  
+    }  
+
+    accountList[i].amount -= value;  
+
+    cout << "Withdrawal Successful!\n";  
+    cout << "Remaining Balance: "  
+         << accountList[i].amount << endl;  
+}  
+
+void transferMoney() {  
+    int sender, receiver;  
+    double value;  
+
+    cout << "Sender Account Number: ";  
+    cin >> sender;  
+
+    cout << "Receiver Account Number: ";  
+    cin >> receiver;  
+
+    int s = searchAccount(sender);  
+    int r = searchAccount(receiver);  
+
+    if (s == -1 || r == -1 || s == r) {  
+        cout << "Invalid Account Details!\n";  
+        return;  
+    }  
+
+    cout << "Enter Transfer Amount: ";  
+    cin >> value;  
+
+    if (value <= 0 || value > accountList[s].amount) {  
+        cout << "Transfer Failed!\n";  
+        return;  
+    }  
+
+    accountList[s].amount -= value;  
+    accountList[r].amount += value;  
+
+    cout << "Money Transferred Successfully!\n";  
+}  
+
+void checkBalance() {  
+    int n;  
+
+    cout << "Enter Account Number: ";  
+    cin >> n;  
+
+    int i = searchAccount(n);  
+
+    if (i == -1) {  
+        cout << "Account Not Found!\n";  
+        return;  
+    }  
+
+    cout << fixed << setprecision(2);  
+    cout << "Current Balance: "  
+         << accountList[i].amount << endl;  
+}  
+
+void showClients() {  
+    cout << "\n--- REGISTERED CUSTOMERS ---\n";  
+
+    for (auto &c : clientList) {  
+        cout << "\nCustomer ID: " << c.id;  
+        cout << "\nName: " << c.name;  
+        cout << "\nMobile: " << c.mobile << endl;  
+
+        for (auto &a : accountList) {  
+            if (a.clientId == c.id) {  
+                cout << "Account Number: " << a.accNo;  
+                cout << "\nAccount Type: " << a.category;  
+                cout << "\nBalance: " << fixed  
+                     << setprecision(2)  
+                     << a.amount << endl;  
+            }  
+        }  
+    }  
+}
+
+};
+
+int main() {
+BankService service;
+int option;
+
+do {  
+    cout << "\n===== BANK SERVICE SYSTEM =====\n";  
+    cout << "1. Register New Customer\n";  
+    cout << "2. Deposit Money\n";  
+    cout << "3. Withdraw Money\n";  
+    cout << "4. Transfer Money\n";  
+    cout << "5. Check Balance\n";  
+    cout << "6. Display Customers\n";  
+    cout << "7. Exit\n";  
+
+    cout << "Select Option: ";  
+    cin >> option;  
+
+    switch (option) {  
+        case 1:  
+            service.registerClient();  
+            break;  
+        case 2:  
+            service.depositMoney();  
+            break;  
+        case 3:  
+            service.withdrawMoney();  
+            break;  
+        case 4:  
+            service.transferMoney();  
+            break;  
+        case 5:  
+            service.checkBalance();  
+            break;  
+        case 6:  
+            service.showClients();  
+            break;  
+        case 7:  
+            cout << "Thank You for Using Bank Service!\n";  
+            break;  
+        default:  
+            cout << "Invalid Option!\n";  
+    }  
+
+} while (option != 7);  
+
+return 0;
+
+}
